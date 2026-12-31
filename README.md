@@ -1,10 +1,16 @@
 # Fieldwork · Engineering roadmap
 
-## [Open the synced dashboard ↗](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site)
+## [Open Fieldwork on GitHub Pages](https://ranielbabu.github.io/roadmap_personal/)
 
-**Bookmark this link on your phone and laptop.** Sign in with the same ChatGPT account on both devices. Wait for **Cloud synced ✓** before switching devices.
+[Connect Supabase](https://ranielbabu.github.io/roadmap_personal/#setup) for cross-device sync. Until you sign in, edits stay in this browser. The [original private site](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site) uses a separate database.
 
-The [GitHub Pages version](https://ranielbabu.github.io/roadmap_personal/) saves progress **only in the current browser**. Use it for local practice or to export earlier work.
+### First-time setup
+
+1. [Create a Supabase project](https://supabase.com/dashboard/new). Pick a free organization, choose a nearby region and save your generated database password in a password manager.
+2. Open **SQL Editor → New query** and run [setup.sql](setup.sql). It creates one versioned JSON record per account with row-level security.
+3. Under **Authentication → Users → Add user**, create an email and password user. Auto-confirm your own email. Disable new signups for personal use.
+4. Open **Connect Supabase** in Fieldwork. Paste your project URL and publishable key from the project's Connect panel or API Keys settings. Use the app user email and password. Never use the database password, secret key or service role key.
+5. Repeat step 4 on each device. The public connection settings stay in this browser. Sign-in lasts for the tab session. Wait for **Cloud synced** before switching devices. If sync fails, keep the tab open or export a backup.
 
 ## Daily routine
 
@@ -32,10 +38,9 @@ The projects progress from mobile UI and testing with **Media Setup Checklist** 
 > [!WARNING]
 > **Restore backup replaces the destination's progress.** It does not merge two histories. Export any progress you want to keep from the destination first.
 
-1. In the browser where you used GitHub Pages, choose **Export backup**.
-2. Open the [synced dashboard](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site) and wait for the current cloud data to load.
-3. Choose **Restore backup**, select the JSON file and confirm. Wait for **Cloud synced ✓**.
-4. Open the synced dashboard on your other device to check the result.
+1. Export from the original private site or the local Pages copy where you recorded progress.
+2. Sign in to Supabase on GitHub Pages. Choose **Restore backup** once, select the JSON file and confirm replacement.
+3. Wait for **Cloud synced**. Sign in on another device and check your progress there.
 
 Keep backups private. They can contain application details and personal notes. Never commit them to this repository.
 
@@ -49,13 +54,10 @@ From the repository root, run the following command and open [localhost:8000](ht
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-This serves the browser-only version. No build step is required.
+This serves the same client as Pages. It starts in local mode.
 
-## Architecture and deployment
+## Implementation
 
-- [index.html](index.html) contains the 28-week curriculum, navigation and tracking forms.
-- [inbox.js](inbox.js) schedules daily tasks and handles carryover, descriptions and completion times.
-- [sync.js](sync.js) manages browser storage and, in the private deployment, checks for updates every 12 seconds and on window focus.
-- [backend/worker.js](backend/worker.js) and the [database migration](backend/drizzle/0000_progress.sql) document the hosted backend. A Cloudflare Worker reads and writes a versioned JSON document in D1 through `GET /api/state` and `PUT /api/state`.
-
-GitHub Pages serves the static client. The private ChatGPT Site deploys separately and restricts access to the owner. Pushing changes here does not update the synced site. The Worker relies on that access control and should never be exposed as a public API.
+- [index.html](index.html) holds the curriculum, navigation and tracking forms. [inbox.js](inbox.js) schedules tasks and records completion.
+- [sync.js](sync.js) uses Supabase Auth and Postgres through the bundled Supabase JS SDK 2.121.0. It checks for updates every 15 seconds in visible tabs and on focus. Writes match the saved revision to avoid overwriting newer edits.
+- The original ChatGPT Site runs a separate Cloudflare Worker and D1 database. The backend directory is a snapshot of that private deployment. Keep its access gate in place.
