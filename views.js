@@ -7,6 +7,7 @@ const milestones=['Publish a mobile checklist demo','Ship a tested checklist imp
 const themes=['Browser fundamentals','React & delivery','Networked cameras','Linux & storage','Interview rehearsal','Agent workflows','Portfolio review']
 const shortNames=['Stats','Plan','Practice','Jobs','Library','Inbox']
 function draw(){
+ document.querySelector('main').dataset.view=['stats','plan','practice','jobs','library','inbox'][page]
  $('nav').innerHTML=[5,0,1,2,3,4].map(i=>btn('<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg><span class=fullLabel>'+pages[i]+'</span><span class=phoneLabel>'+shortNames[i]+'</span>' ,'go('+i+')',page===i?'on':'')).join('')
  $('nav .on').setAttribute('aria-current','page')
  const actions=[null,['+ Add task','taskForm(null,planDate())'],['+ Log practice','edit(0)'],['+ Add application','edit(1)'],null,['+ Add task','taskForm()']]
@@ -103,9 +104,9 @@ function roadmap(){
  <div class=arrows><button aria-label="Previous ${monthView?'month':'week'}" onclick="openDate('${monthView?adjacentMonth(day,-1):shift(day,-7)}')">‹</button><button onclick="singleDate(india())">Today</button><button aria-label="Next ${monthView?'month':'week'}" onclick="openDate('${monthView?adjacentMonth(day,1):shift(day,7)}')">›</button></div></div>
  ${monthView?monthCalendar(day,all):'<div class=days>'+strip+'</div>'}
  <button class=fold onclick="monthView=!monthView;draw()" aria-expanded="${monthView}">${monthView?'Collapse calendar':'Show month'}</button></section>
- <div class="row scope"><div>${inCourse?'<em>Week '+(index+1)+' · '+themes[phase]+'</em><h2>'+titles[index]+'</h2>':'<em>Personal plan · IST</em>'}</div>
+ <div class=daypane><div class="row scope"><div>${inCourse?'<em>Week '+(index+1)+' · '+themes[phase]+'</em><h2>'+titles[index]+'</h2>':'<em>Personal plan · IST</em>'}</div>
  <button onclick="showWeek=!showWeek;draw()">${showWeek?'Day view':'Full week'}</button></div>
- ${groups||'<section>No tasks this week.</section>'}
+ ${groups||'<section>No tasks this week.</section>'}</div>
  ${inCourse?`<section class=weeknotes><details><summary>Week ${index+1} · ${count(index)}/${tasks(index).length} done · Notes</summary>
  ${bar(count(index),tasks(index).length)}<div class=mini><em>Week ${4*(phase+1)} milestone</em><b>${milestones[phase]}</b></div>
  <label>Week notes<textarea oninput="state(${index}).notes=this.value;save()">${esc(state(index).notes)}</textarea></label></details></section>`:''}

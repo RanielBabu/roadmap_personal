@@ -12,7 +12,7 @@ div.guide{padding:12px 14px;background:#f3f7ef;border-radius:14px}
 .guide a{display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:44px;padding:6px 0;font-weight:600;text-underline-offset:3px}
 .guide a+a{border-top:1px solid #d9e4d5}
 .guide a svg{flex:none}
-</style><link rel="stylesheet" href="phone.css?v=calendar2">
+</style><link rel="stylesheet" href="phone.css?v=calendar2"><link rel="stylesheet" href="desktop.css?v=wide1">
 <aside><header><i></i>Fieldwork</header><nav></nav><footer><button class=phone id=menu aria-label="Account and backups" aria-controls="settings" aria-expanded=false onclick="this.setAttribute('aria-expanded',this.closest('aside').classList.toggle('open'))"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id=settings><button id=evidence hidden onclick="files()">Private evidence</button><span id=mode>Saved on this device</span><button id=resolve hidden onclick="resolveConflict()">Reload cloud copy</button><br><details><summary>Backups</summary><button onclick="backup()">↓ Export backup</button><button onclick="fileInput.click()">↑ Restore backup</button></details><input hidden type=file accept=".json" id=fileInput></div><button id=connect onclick="setupDB()">Sign in</button><span role=status id=status></span></footer></aside>
 <main><div class=row id=head></div><div class=stack id=view></div></main><dialog id=modal></dialog>
 <script>
@@ -60,7 +60,7 @@ if(!app){
 dialog.showModal();dialog.scrollTop=0}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='fieldwork-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('#fileInput').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(['details','extra'].some(k=>d[k]&&Object.entries(d[k]).some(([id,v])=>!/^[a-f0-9-]+$/.test(id)||!v||typeof v!=='object'||(k==='extra'&&(typeof v.due!=='string'||typeof v.title!=='string')))))throw Error();if(!d.weeks||Array.isArray(d.weeks)||typeof d.weeks!=='object'||!Object.values(d.weeks).every(v=>Array.isArray(v.done)&&typeof v.notes==='string')||![d.apps,d.log].every(a=>Array.isArray(a)&&a.every(v=>v&&Object.values(v).every(t=>typeof t==='string'))))throw Error();if(confirm('Replace all progress, including synced data if enabled, with this backup?')){data=d;save();draw()}}catch{alert('Choose a valid Fieldwork backup.')}e.target.value=''}
-</script><script src="inbox.js?v=calendar2"></script><script src="sdk.js"></script><script src="guides.js?v=calendar2"></script><script src="views.js?v=calendar2"></script><script src="accounts.js?v=calendar2"></script><script src="sync.js?v=calendar2"></script><script>
+</script><script src="inbox.js?v=calendar2"></script><script src="sdk.js"></script><script src="guides.js?v=calendar2"></script><script src="views.js?v=wide1"></script><script src="accounts.js?v=calendar2"></script><script src="sync.js?v=calendar2"></script><script>
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#plan'){monthView=true;go(1)}
 })

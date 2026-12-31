@@ -1,0 +1,67 @@
+.daypane{display:contents}
+@media(min-width:901px){
+ body{--rail:clamp(196px,17vw,252px);--line:#e2e7de;background:#f6f7f2}
+ aside{width:var(--rail);padding:34px 16px 22px}
+ header{padding-inline:10px}
+ nav button{padding:14px 11px}
+ footer{border-top:1px solid #ffffff28;padding:16px 10px 0}
+ footer #connect{width:100%;text-align:center;border-radius:10px;background:#ffffff14}
+ footer #connect:hover{background:#cef899}
+ footer #status{display:block;margin-top:7px}
+ main{max-width:calc(1280px + var(--rail));padding:40px clamp(24px,3.7vw,64px) 80px;margin:0 auto;padding-left:calc(var(--rail) + clamp(24px,3.7vw,64px))}
+ #head{margin:0 0 24px;min-height:52px}
+ #head h1{font-size:35px}
+ #head .primary{padding:12px 19px;border-radius:30px}
+ #view{gap:20px;grid-template-columns:minmax(0,1fr)}
+ section,article{border-color:var(--line);box-shadow:0 3px 10px #132b2204}
+ [data-view=plan] #view{grid-template-columns:minmax(320px,.88fr) minmax(0,1.25fr);align-items:start}
+ .daypane{display:grid;grid-column:2;grid-row:1/6;gap:20px;min-width:0}
+ .calendar{padding:12px 18px 2px}
+ .calendar .row{gap:0}
+ .arrows button{min-width:36px}
+ .calendar button:hover{background:#ffffff18}
+ .monthgrid button{height:clamp(45px,3.8vw,56px)}
+ .monthgrid b{font-size:16px}
+ .agenda{gap:12px}.agenda h2{font-size:19px}
+ .scope{padding:0}.scope em{color:#47785d;font-size:11px}.scope h2{font-size:23px}
+ .assignments{padding:4px 22px}
+ .inspect{font-size:16px;gap:14px;padding-block:16px}
+ .assignment .guide{margin-left:30px}
+ .guide summary{cursor:pointer}
+ [data-view=plan] #view>details{border-bottom:1px solid #d9dfd5;padding:0 12px 8px}
+ [data-view=plan] #view>details summary{padding:4px 0}
+ [data-view=stats] .cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ [data-view=stats] .heat{max-width:430px;margin:16px auto;gap:5px}
+ [data-view=stats] .cols:has(>section:only-child){display:block}
+ [data-view=stats] .cols>section:only-child{display:grid;grid-template-columns:1fr 1.5fr;grid-template-rows:1fr auto 1fr;align-content:center;column-gap:22px}
+ [data-view=stats] .cols>section:only-child h2{align-self:end}
+ [data-view=stats] .cols>section:only-child .heat{grid-column:2;grid-row:1/4;width:100%;margin:0}
+ [data-view=stats] .cols>section:only-child .row{justify-content:flex-start;gap:15px;align-self:start;margin-top:15px}
+ [data-view=stats] .chart{margin:14px 0}
+ .hero{background:linear-gradient(115deg,#123f35,#236049)}
+ .hero h2{font-size:30px}
+ .hero .bar{max-width:540px}
+ [data-view=jobs] #view{grid-template-columns:minmax(0,1.55fr) minmax(275px,1fr);align-items:start}
+ [data-view=jobs] #view>section:first-child:has(>small:only-child),[data-view=practice] #view>section:has(>small:only-child){text-align:center;padding:55px 20px;border:1px dashed #b7cbbd;background:#fbfcf8}
+ [data-view=jobs] h2{font-size:18px}
+ [data-view=library] #view{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .resources:nth-child(2){grid-column:2;grid-row:1/4}
+ .resources a{display:grid;grid-template-columns:1fr auto;gap:1px 12px;text-decoration:none;padding:13px 6px;border-radius:6px;transition:background .15s}
+ .resources a small{grid-column:1}
+ .resources a:after{content:"›";font-size:22px;grid-column:2;grid-row:1/3;align-self:center}
+ [data-view=practice] #view>h2{font-size:17px;color:#486257}
+ [data-view=inbox] #view>em{display:none}
+ .dayband{display:block;position:relative;overflow:hidden;isolation:isolate;padding:28px 34px;border-radius:20px;background:#143f37;color:white}
+ .dayband svg{position:absolute;height:100%;right:0;top:0;z-index:-1}
+ .dayband h2{font-size:29px;margin:4px 0 0}
+ .dayband em{color:#cff3ba}
+ .track{display:flex;gap:5px;max-width:260px;margin-top:12px}
+ .track b{background:#ffffff40;height:5px;flex:1;border-radius:4px}.track .lit{background:#cefa94}
+ .taskrow{align-items:center}
+ .taskrow input{width:22px;height:22px;cursor:pointer}
+ .tasktext{padding:7px 8px;font-size:16px}
+ .tasks h2{display:flex;align-items:center;gap:12px}
+ .late .pill{background:#fbe7d6;color:#8b411f}
+ .list{overflow-wrap:anywhere}
+ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #86ae61}
+}
