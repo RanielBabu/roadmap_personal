@@ -41,7 +41,7 @@ function roadmap(){
  const future=allTasks().filter(t=>t.week==null&&!t.done&&t.due>india()).sort((a,b)=>a.due.localeCompare(b.due))
  return `<section class=hero><em>${themes[phase]}</em><h2>${titles[w]}</h2>${count(w)} of ${selected.length} assignments complete${bar(count(w),selected.length)}</section>
  <div class=row>${w?btn('← Previous','go(1,w-1)'):'<span></span>'}${w<27?btn('Next →','go(1,w+1)'):''}</div>
- <section><h2>Learning plan</h2>${selected.map(t=>'<div class=list><span class=pill>'+displayDay(t.due)+'</span><div>'+(t.done?'✓ ':'')+esc(t.title)+'</div></div>').join('')}
+ <section><h2>Learning plan</h2>${selected.map(t=>'<div class=list><span class=pill>'+displayDay(t.due)+'</span><div>'+(t.done?'✓ ':'')+esc(t.title)+guideHTML(t,true)+'</div></div>').join('')}
  <div class=mini><em>Week ${4*(phase+1)} milestone</em><b>${milestones[phase]}</b></div><br>
  <label>Week notes<textarea oninput="state(w).notes=this.value;save()">${esc(state(w).notes)}</textarea></label></section>
  ${future.length?'<section><h2>Scheduled personal tasks</h2>'+future.map(t=>'<div class=list><div>'+esc(t.title)+'<br><small>'+displayDay(t.due)+'</small></div>'+btn('Edit',"taskForm('"+t.id+"')")+'</div>').join('')+'</section>':''}

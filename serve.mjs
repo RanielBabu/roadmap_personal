@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
-const types={'phone.css':'text/css','views.js':'text/javascript','index.html':'text/html','setup.sql':'text/plain','sync.js':'text/javascript','sdk.js':'text/javascript','inbox.js':'text/javascript','accounts.js':'text/javascript'}
+const types={'guides.js':'text/javascript','phone.css':'text/css','views.js':'text/javascript','index.html':'text/html','setup.sql':'text/plain','sync.js':'text/javascript','sdk.js':'text/javascript','inbox.js':'text/javascript','accounts.js':'text/javascript'}
 createServer(async(req,res)=>{
  const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
  res.setHeader('Cache-Control','no-store')

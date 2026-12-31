@@ -36,6 +36,7 @@ function taskForm(id){
  const t=id?findTask(id):{title:'',due:india(),done:false}
  dialog.innerHTML=`<form class=stack><div class=row><h2>${id?'Task details':'New task'}</h2><button type=button onclick="modal.close()">Cancel</button></div>
  <label>Task<textarea name=title required ${t.week!=null?'readonly':''}>${esc(t.title)}</textarea></label>
+ ${guideHTML(t)}
  <label>Due date<input required name=due type=date value="${esc(t.due)}" ${t.week!=null?'readonly':''}></label>
  <label>Description or completion notes<textarea name=description placeholder="What did you work on?">${esc(t.description)}</textarea></label>
  <label>Time spent in minutes (optional)<input type=number min=1 name=minutes value="${esc(t.minutes)}"></label>
@@ -52,6 +53,8 @@ function taskForm(id){
  }
  if($('#remove'))$('#remove').onclick=()=>{if(confirm('Delete task?')){delete data.extra[id];dialog.close();save();draw()}}
  dialog.showModal();dialog.scrollTop=0
+ const title=dialog.querySelector('[name=title]')
+ if(title.readOnly)title.style.height=title.scrollHeight+3+'px'
 }
 let lastDay=india()
 setInterval(()=>{if(lastDay!==india()&&!dialog.open){lastDay=india();draw()}},15000)
