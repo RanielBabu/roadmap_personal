@@ -1,6 +1,6 @@
 # Fieldwork
 
-**[Open dashboard](https://ranielbabu.github.io/roadmap_personal/)** · [Sign in](https://ranielbabu.github.io/roadmap_personal/#setup)
+**[Open dashboard](https://ranielbabu.github.io/roadmap_personal/)** · [Open calendar](https://ranielbabu.github.io/roadmap_personal/?v=calendar2#plan) · [Sign in](https://ranielbabu.github.io/roadmap_personal/#setup)
 
 Track daily tasks, study sessions and internship applications across a 28-week engineering plan.
 
