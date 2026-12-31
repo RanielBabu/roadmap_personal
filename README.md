@@ -4,13 +4,9 @@
 
 [Connect Supabase](https://ranielbabu.github.io/roadmap_personal/#setup) for cross-device sync. Until you sign in, edits stay in this browser. The [original private site](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site) uses a separate database.
 
-### First-time setup
+### Supabase development
 
-1. [Create a Supabase project](https://supabase.com/dashboard/new). Pick a free organization, choose a nearby region and save your generated database password in a password manager.
-2. Open **SQL Editor → New query** and run [setup.sql](setup.sql). It creates one versioned JSON record per account with row-level security.
-3. Under **Authentication → Users → Add user**, create an email and password user. Auto-confirm your own email. Disable new signups for personal use.
-4. Open **Connect Supabase** in Fieldwork. Paste your project URL and publishable key from the project's Connect panel or API Keys settings. Use the app user email and password. Never use the database password, secret key or service role key.
-5. Repeat step 4 on each device. The public connection settings stay in this browser. Sign-in lasts for the tab session. Wait for **Cloud synced** before switching devices. If sync fails, keep the tab open or export a backup.
+See [local setup and validation](LOCAL.md) before connecting a new database. This version uses a fixed public project URL and publishable key. Email and GitHub identities need Supabase Auth configuration. The private evidence bucket stores screenshots and certificates separately from progress backups.
 
 ## Daily routine
 
@@ -48,13 +44,7 @@ If two devices edit an older copy at the same time, Fieldwork blocks the stale s
 
 ## Run locally
 
-From the repository root, run the following command and open [localhost:8000](http://localhost:8000).
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-This serves the same client as Pages. It starts in local mode.
+Follow [LOCAL.md](LOCAL.md) for Docker, CLI configuration and the local server.
 
 ## Implementation
 

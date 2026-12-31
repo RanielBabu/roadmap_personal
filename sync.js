@@ -3,8 +3,9 @@ const configKey=key+':supabase'
 const message=s=>$('#status').textContent=s
 let db,uid,revision=0,dirty=false,busy=false,conflict=false
 function client(url,publishable){
- if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishable))throw Error('Use your Supabase project URL and sb_publishable_ key.')
- return FieldworkSDK.createClient(url,publishable,{auth:{storage:sessionStorage,storageKey:'fieldwork-'+new URL(url).hostname,detectSessionInUrl:false}})
+ if(url!==project.url||publishable!==project.pub)throw Error('Unexpected Supabase configuration.')
+ if(!localDev&&(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishable)))throw Error('Use your Supabase project URL and sb_publishable_ key.')
+ return FieldworkSDK.createClient(url,publishable,{auth:{storage:sessionStorage,storageKey:'fieldwork-'+new URL(url).hostname,detectSessionInUrl:true,flowType:'pkce'}})
 }
 async function setupDB(){
  if(uid){
@@ -13,36 +14,28 @@ async function setupDB(){
   sessionStorage.removeItem(configKey)
   location.reload();return
  }
- const config=JSON.parse(localStorage.getItem(configKey)||'{}')
+ const config=project
  dialog.innerHTML=`<form class=stack id=account><div class=row><h2>Connect Supabase</h2><button type=button onclick="modal.close()">Cancel</button></div>
- <details ${config.url?'':'open'}><summary>First-time setup</summary>
- <p>1. <a href="https://supabase.com/dashboard/new" target=_blank rel=noopener>Create a free project</a> named fieldwork. Save the database password privately.</p>
- <p>2. In SQL Editor, open a new query, paste <a href="./setup.sql" target=_blank>setup.sql</a> and run it.</p><button type=button id=copySQL>Copy setup SQL</button>
- <p>3. In Authentication → Users → Add user → Create new user, enter your email and a separate app password. Select Auto Confirm User. Disable public signups in Auth settings for a personal project.</p>
- <p>4. Use Connect for the project URL and Settings → API Keys for the publishable key. Never enter a secret key or database password here.</p></details>
- <label>Project URL<input name=url type=url required value="${esc(config.url)}" placeholder="https://PROJECT.supabase.co"></label>
- <label>Publishable key<input name=pub required value="${esc(config.pub)}" placeholder="sb_publishable_…"></label>
+ <small>${localDev?'Local Docker project':'Fieldwork · Supabase'}</small>
+ <button type=button onclick="githubLogin()">Continue with GitHub</button><small>Requires the GitHub provider to be enabled in Supabase.</small>
  <label>App email<input type=email name=email required autocomplete=username></label>
  <label>App password<input type=password name=password required autocomplete=current-password></label>
  <small>Local progress stays separate. Use Export backup before connecting and Restore backup after signing in to migrate. Restore replaces cloud data.</small>
- <div role=alert id=error></div><button class=primary>Sign in and sync</button></form>`
- $('#copySQL').onclick=async()=>{
-  try{const r=await fetch('./setup.sql');if(!r.ok)throw Error();await navigator.clipboard.writeText(await r.text());$('#copySQL').textContent='SQL copied ✓'}
-  catch{$('#error').textContent='Open setup.sql and copy the contents manually.'}
- }
+ <div role=alert id=error></div><button class=primary>Sign in and sync</button>${localDev?'<button value="signup">Create local test account</button>':''}</form>`
  $('#account').onsubmit=async e=>{
   e.preventDefault()
   const form=e.target,f=Object.fromEntries(new FormData(form))
-  const url=f.url.trim().replace(/\/$/,''),pub=f.pub.trim()
+  const {url,pub}=config
   const button=form.querySelector('.primary')
   button.disabled=true
   try{
    const c=client(url,pub)
-   const {data:auth,error}=await c.auth.signInWithPassword({email:f.email.trim(),password:f.password})
+   const {data:auth,error}=await c.auth[e.submitter?.value==='signup'?'signUp':'signInWithPassword']({email:f.email.trim(),password:f.password})
    if(error)throw error
+   if(!auth.session)throw Error('Confirm your email before signing in.')
    const row=await read(c,auth.user.id)
    if(!dialog.open||!form.isConnected)return
-   localStorage.setItem(configKey,JSON.stringify({url,pub}))
+
    sessionStorage.setItem(configKey,url)
    form.reset();dialog.close();dialog.innerHTML=''
    activate(c,auth.user.id,row)
@@ -60,14 +53,17 @@ function activate(c,id,row){
  data=row?.body||{weeks:{},apps:[],log:[]}
  $('#mode').textContent='Supabase · this tab'
  $('#connect').textContent='Sign out'
+ $('#evidence').hidden=false
+ watchProgress()
  message(row?'Cloud synced ✓':'Connected · ready for first task')
  draw()
 }
 async function startDB(){
- const config=JSON.parse(localStorage.getItem(configKey)||'{}')
+ const config=project
  if(config.url&&sessionStorage.getItem(configKey)===config.url){
   try{
    const c=client(config.url,config.pub)
+   await c.auth.getSession()
    const {data:{user}}=await c.auth.getUser()
    if(user)return activate(c,user.id,await read(c,user.id))
   }catch{}
