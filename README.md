@@ -2,11 +2,18 @@
 
 ## [Open Fieldwork on GitHub Pages](https://ranielbabu.github.io/roadmap_personal/)
 
-[Connect Supabase](https://ranielbabu.github.io/roadmap_personal/#setup) for cross-device sync. Until you sign in, edits stay in this browser. The [original private site](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site) uses a separate database.
+**[Sign in to sync progress](https://ranielbabu.github.io/roadmap_personal/#setup)** · [Phone setup and troubleshooting](SETUP.md) · [Database and deployment](supabase/README.md) · [Local development](LOCAL.md)
 
-### Supabase development
+Fieldwork is a daily planner for a 28-week engineering course and Bengaluru internship search. Use the GitHub Pages link on every device. The production Supabase project is already configured. No terminal, project key or SQL is needed to sign in.
 
-See [local setup and validation](LOCAL.md) before connecting a new database. This version uses a fixed public project URL and publishable key. Email and GitHub identities need Supabase Auth configuration. The private evidence bucket stores screenshots and certificates separately from progress backups.
+### First visit on a phone
+
+1. If you have existing progress, export it from the browser or [original private dashboard](https://fieldwork-study-2027-rb.cleverolm131072.chatgpt.site) where you entered it.
+2. Tap **Connect Supabase** and enter your Fieldwork app email and password. [Create an app user](SETUP.md) first if you only have a Supabase dashboard account.
+3. Check for **Supabase · this tab**. Sign in again in a new tab or on another device. Signed-out edits stay in that browser and never upload automatically.
+4. Complete a task and wait for **Cloud synced ✓**. Check it on another device with the same account.
+
+**Deployment check:** GitHub Pages and the Supabase migration passed on [1714751](https://github.com/RanielBabu/roadmap_personal/commit/1714751). Anonymous reads were denied as intended. Email login is enabled. GitHub OAuth was disabled at verification. Private uploads require the evidence bucket. See [setup](SETUP.md) for both.
 
 ## Daily routine
 
@@ -49,5 +56,5 @@ Follow [LOCAL.md](LOCAL.md) for Docker, CLI configuration and the local server.
 ## Implementation
 
 - [index.html](index.html) holds the curriculum, navigation and tracking forms. [inbox.js](inbox.js) schedules tasks and records completion.
-- [sync.js](sync.js) uses Supabase Auth and Postgres through the bundled Supabase JS SDK 2.121.0. It checks for updates every 15 seconds in visible tabs and on focus. Writes match the saved revision to avoid overwriting newer edits.
+- [sync.js](sync.js) uses Supabase Auth and Postgres through the bundled Supabase JS SDK 2.121.0. [accounts.js](accounts.js) subscribes to Realtime changes. As a fallback the client checks every 15 seconds in visible tabs and on focus. Writes match the saved revision to avoid overwriting newer edits.
 - The original ChatGPT Site runs a separate Cloudflare Worker and D1 database. The backend directory is a snapshot of that private deployment. Keep its access gate in place.
