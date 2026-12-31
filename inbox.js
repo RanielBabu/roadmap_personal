@@ -19,15 +19,16 @@ function writeTask(t){
  else {state(week).done[Number(id.split('-')[1])]=done;(data.details??={})[id]={...rest,label:title}}
  save(); draw()
 }
-function toggleTask(id){
+function toggleTask(id,box){
  const t=findTask(id)
  t.done=!t.done
+ if(box)box.checked=t.done
  t.completed=t.done?new Date().toISOString():null
  writeTask(t)
 }
 function taskRow(t){
  const id=t.id
- return `<div class="taskrow"><input aria-label="${t.done?'Reopen':'Complete'} task" type=checkbox ${t.done?'checked':''} onchange="toggleTask('${id}')"><button class="tasktext" onclick="taskForm('${id}')"><span style="${t.done?'text-decoration:line-through':''}">${esc(t.title)}</span>
+ return `<div class="taskrow"><input aria-label="${t.done?'Reopen':'Complete'} task" type=checkbox ${t.done?'checked':''} onchange="toggleTask('${id}',this)"><button class="tasktext" onclick="taskForm('${id}')"><span style="${t.done?'text-decoration:line-through':''}">${esc(t.title)}</span>
  ${t.description?'<div class="desc">'+esc(t.description)+'</div>':''}
  <small>${t.week==null?'Personal':'W'+(t.week+1)}${!t.done&&t.due===india()?'':' · '}${t.done?(t.completed?'Finished '+stamp(t.completed)+' IST':'Previously completed'):t.due===india()?'':'Due '+displayDay(t.due)}${t.minutes?' · '+esc(t.minutes)+' min':''}</small></button><button aria-label="Edit task" onclick="taskForm('${id}')">Edit</button></div>`
 }

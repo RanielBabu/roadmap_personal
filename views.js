@@ -5,18 +5,21 @@ const minutes=v=>Math.max(0,Number(v)||0)
 const duration=n=>n<60?n+'m':Math.floor(n/60)+'h '+n%60+'m'
 const milestones=['Publish a mobile checklist demo','Ship a tested checklist improvement','Document camera recovery and performance','Publish a safe NAS walkthrough','Prepare a technical interview story','Evaluate parallel agent workflows','Release a portfolio update']
 const themes=['Browser fundamentals','React & delivery','Networked cameras','Linux & storage','Interview rehearsal','Agent workflows','Portfolio review']
+const shortNames=['Stats','Plan','Practice','Jobs','Library','Inbox']
 function draw(){
- $('nav').innerHTML=[5,0,1,2,3,4].map(i=>btn('<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+pages[i],'go('+i+')',page===i?'on':'')).join('')
+ $('nav').innerHTML=[5,0,1,2,3,4].map(i=>btn('<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg><span class=fullLabel>'+pages[i]+'</span><span class=phoneLabel>'+shortNames[i]+'</span>' ,'go('+i+')',page===i?'on':'')).join('')
+ $('nav .on').setAttribute('aria-current','page')
  const actions=[null,['Week '+(w+1)+' · '+date(w)+' ▾','picker()'],['+ Log practice','edit(0)'],['+ Add application','edit(1)'],null,['+ Add task','taskForm()']]
- $('#head').innerHTML='<h1>'+pages[page]+'</h1>'+(actions[page]?btn(...actions[page],'primary'):'')
+ $('#head').innerHTML='<h1><span class=fullLabel>'+pages[page]+'</span><span class=phoneLabel>'+shortNames[page]+'</span></h1>'+(actions[page]?btn(...actions[page],'primary'):'')
  $('#view').innerHTML=[overview,roadmap,practice,applications,links,inbox][page]()
 }
 function inbox(){
  const now=india(),open=allTasks().filter(t=>!t.done&&t.due<=now).sort((a,b)=>a.due.localeCompare(b.due))
  const done=closed().filter(t=>t.completed&&dayOf(t.completed)===now).sort((a,b)=>b.completed.localeCompare(a.completed))
- const group=(title,a)=>a.length?'<section><h2>'+title+' <span class=pill>'+a.length+'</span></h2>'+a.map(taskRow).join('')+'</section>':''
- const empty=!open.length?'<section><h2>All caught up</h2>'+btn('View roadmap →','go(1)')+'</section>':''
- return '<em>'+displayDay(now)+' · IST</em>'+empty+group('Today',open.filter(t=>t.due===now))+group('Carried over',open.filter(t=>t.due<now))+group('Completed today',done)
+ const group=(title,a)=>a.length?'<section class="tasks '+(title==='Carried over'?'late':'')+'"><h2>'+title+' <span class=pill>'+a.length+'</span></h2>'+a.map(taskRow).join('')+'</section>':''
+ const next=allTasks().filter(t=>!t.done&&t.due>now).sort((a,b)=>a.due.localeCompare(b.due))[0]
+ const empty=!open.length&&next?'<section><em>Up next · '+displayDay(next.due)+'</em><h2 style="margin-top:8px">'+esc(next.week==null?next.title:titles[next.week])+'</h2>'+btn('View plan →','go(1,'+(next.week??w)+')')+'</section>':!open.length&&!done.length?'<section>All caught up</section>':''
+ return dayBand(now,open.length,done.length)+'<em>'+displayDay(now)+' · IST</em>'+empty+group('Today',open.filter(t=>t.due===now))+group('Carried over',open.filter(t=>t.due<now))+group('Completed today',done)
 }
 function overview(){
  const done=closed(),course=done.filter(t=>t.week!=null).length,total=weeks.reduce((s,_,i)=>s+tasks(i).length,0)
@@ -27,10 +30,10 @@ function overview(){
  const days=Array.from({length:84},(_,i)=>shift(india(),i-83))
  const stats=[['Study time',duration(sum)],['DSA solved',solved.size],['Applications sent',data.apps.filter(a=>a.Stage!=='Saved').length]]
  const cells=days.map(day=>{const n=byDay[day]||0;return '<span title="'+day+' · '+n+' activities" style="background:'+['#edf1ea','#bbdc9d','#79b181','#366f55','#153e33'][Math.min(n,4)]+'"></span>'}).join('')
- const stagesChart=stages.map(s=>{const n=data.apps.filter(a=>a.Stage===s).length;return '<div class="chart"><span>'+s+'</span>'+bar(n,data.apps.length||1)+'<b>'+n+'</b></div>'}).join('')
+ const stagesChart=stages.filter(s=>data.apps.some(a=>a.Stage===s)).map(s=>{const n=data.apps.filter(a=>a.Stage===s).length;return '<div class="chart"><span>'+s+'</span>'+bar(n,data.apps.length||1)+'<b>'+n+'</b></div>'}).join('')
  return `<section class=hero><em>Course progress</em><h2>${Math.round(100*course/total)}% complete</h2>${course} of ${total} assignments · ${weeks.filter((_,i)=>finished(i)).length} of 28 weeks${bar(course,total)}</section>
  <div class=grid>${stats.map(([title,value])=>'<article><small>'+title+'</small><strong>'+value+'</strong></article>').join('')}</div>
- <div class=cols><section><h2>Activity · 12 weeks</h2><small>${days.filter(d=>byDay[d]).length} active days · tasks and sessions</small><div class=heat>${cells}</div><div class=row><small>${displayDay(days[0])}</small><small>Today</small></div></section><section><h2>Application stages</h2>${stagesChart}</section></div>
+ <div class=cols><section><h2>Activity · 12 weeks</h2><small>${days.filter(d=>byDay[d]).length} active day${days.filter(d=>byDay[d]).length===1?'':'s'} · tasks and sessions</small><div class=heat>${cells}</div><div class=row><small>${displayDay(days[0])}</small><small>Today</small></div></section>${stagesChart?'<section><h2>Application stages</h2>'+stagesChart+'</section>':''}</div>
  <section><details><summary>Activity history (${events.length})</summary>${events.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<div class=list><div>'+esc(e.title)+'<br><small>'+esc(e.task?.completed?stamp(e.task.completed)+' IST':e.date||'Earlier')+(e.time?' · '+duration(e.time):'')+'</small></div>'+(e.task?btn('Details',"taskForm('"+e.task.id+"')"):'')+'</div>').join('')}</details></section>`
 }
 function roadmap(){
@@ -59,5 +62,40 @@ function applications(){
  return records(rows,'No applications yet.')+'<section><h2>Deadlines and follow-ups</h2>'+upcoming()+'</section>'
 }
 function links(){
- return [['Projects',resources.slice(0,3)],['Courses and documentation',[...resources.slice(3,12),...resources.slice(17).filter(([s])=>!s.startsWith("Pro Git"))]],['Internship search',resources.slice(12,17)],['Books and videos',[['Shape Up · product planning','basecamp.com/shapeup'],['Pro Git · full book','git-scm.com/book/en/v2'],['Damian Galarza · parallel coding session','www.youtube.com/watch?v=CHEq6FHEpY0']]]].map(([name,items],i)=>'<section><h2>'+name+'</h2>'+(i===2?'<p>Target 3–5 applications per week. Check eligibility, dates and stipend.</p>':'')+items.map(([s,u])=>'<a class=list target=_blank rel=noopener href="https://'+u+'">'+s+' ↗</a>').join('')+'</section>').join('')
+ return [['Projects',resources.slice(0,3)],['Courses and documentation',[...resources.slice(3,12),...resources.slice(17).filter(([s])=>!s.startsWith("Pro Git"))]],['Internship search',resources.slice(12,17)],['Books and videos',[['Shape Up · product planning','basecamp.com/shapeup'],['Pro Git · full book','git-scm.com/book/en/v2'],['Damian Galarza · parallel coding session','www.youtube.com/watch?v=CHEq6FHEpY0']]]].map(([name,items],i)=>'<section class=resources><h2>'+name+'</h2>'+(i===2?'<p>Target 3–5 applications per week. Check eligibility, dates and stipend.</p>':'')+items.map(([s,u])=>'<a class=list target=_blank rel=noopener href="https://'+u+'">'+resourceLabel(s)+'</a>').join('')+'</section>').join('')
+}
+
+function dayBand(day,open,done){
+ const date=new Date(day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'})
+ const total=done+open
+ const trees=Array.from({length:31},(_,i)=>{
+  const x=166+i*6,y=104-Math.max(0,x-224)*0.21+5*Math.sin(x/28)
+  const scale=(7+(i*13)%19+Math.max(x-274,0)*.28)/32
+  return `<use href="#fir" transform="translate(${x} ${y}) scale(${scale})"/>`
+ }).join('')
+ return `<div class="dayband phone">
+ <svg viewBox="0 0 340 110" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+ <defs>
+ <linearGradient id="sky"><stop stop-color="#143f37"/><stop offset=".52" stop-color="#215646"/><stop offset="1" stop-color="#669883"/></linearGradient>
+ <linearGradient id="mist"><stop stop-color="#143f37"/><stop offset=".39" stop-color="#143f37"/><stop offset=".73" stop-color="#143f37" stop-opacity="0"/></linearGradient>
+ <path id="fir" d="M0 -32L-5 -18L-2 -20L-8 -9L-4 -11L-10 0H10L4 -11L8 -9L2 -20L5 -18Z"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H340V110H0z"/>
+ <circle cx="272" cy="43" r="31" fill="#e8fbbb" opacity=".16"/><circle cx="272" cy="43" r="24" fill="#f6f6b6"/>
+ <path fill="#94baa0" d="M160 85L223 40L239 52L252 48L270 59L309 32L334 43L340 39V110H160Z"/>
+ <path fill="#6a9e80" d="M150 53L188 41L219 55L235 54L281 74L340 45V110H150Z"/>
+ <path fill="#437760" d="M143 77Q196 49 245 78L305 58L340 55V110H140Z"/>
+ <path fill="#204f42" d="M145 75Q200 72 238 91L340 66V110H140Z"/>
+ <g fill="#103b34">${trees}<path d="M141 100Q217 102 340 74V110H141Z"/></g>
+ <path stroke="#e8fada" stroke-linecap="round" fill="none" d="M214 26q4 0 6 3q1-4 6-5M229 17q3 0 4 2q1-3 4-3"/>
+ <path fill="url(#mist)" d="M0 0H340V110H0z"/>
+ </svg>
+ <em>${date}</em><h2>${total?done+' of '+total+' done':'No tasks due'}</h2>
+ ${total?'<div class=track>'+Array.from({length:Math.min(total,12)},(_,i)=>'<b class="'+(i<Math.round(done/total*Math.min(total,12))?'lit':'')+'"></b>').join('')+'</div>':''}
+ </div>`
+}
+
+function resourceLabel(s){
+ const [title,...extra]=s.split(/\s+(?:·|\/)\s+/)
+ return '<b>'+esc(title)+'</b> <small>'+esc(extra.join(' · '))+'</small>'
 }

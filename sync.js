@@ -1,6 +1,10 @@
 // Local progress stays separate from each authenticated account.
 const configKey=key+':supabase'
-const message=s=>$('#status').textContent=s
+function message(s){
+ const el=$('#status')
+ el.classList.toggle('quiet',/^(Saved locally|Cloud synced|Saving|Connected)/.test(s))
+ el.textContent=s.startsWith('Connected')?'Connected':s
+}
 let db,uid,revision=0,dirty=false,busy=false,conflict=false
 function client(url,publishable){
  if(url!==project.url||publishable!==project.pub)throw Error('Unexpected Supabase configuration.')
