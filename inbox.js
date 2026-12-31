@@ -57,8 +57,8 @@ function inbox(){
  const open=all.filter(t=>!t.done),today=open.filter(t=>t.due===now),late=open.filter(t=>t.due<now),next=open.filter(t=>t.due>now)
  const done=all.filter(t=>t.done).sort((a,b)=>(b.completed||'').localeCompare(a.completed||''))
  const rows=a=>a.map(taskRow).join('')
- const group=(name,a)=>`<section><div class=row><h2>${name}</h2><span class=pill>${a.length}</span></div>${rows(a)||'<small>Nothing pending here.</small>'}</section>`
- return `<section class=hero><em>${displayDay(now)} · India time</em><h2>${today.length} new today · ${late.length} carried over</h2><p>Unfinished work stays here until you check it off.</p>${btn('+ Add task','taskForm()','lime')}</section>
+ const group=(name,a)=>`<section><div class=row><h2>${name}</h2><span class=pill>${a.length}</span></div>${rows(a)||'<small>All clear.</small>'}</section>`
+ return `<section class=hero><em>${displayDay(now)} · IST</em><h2>${today.length} new today · ${late.length} carried over</h2>${btn('+ Add task','taskForm()','lime')}</section>
  ${group('Today',today)}${late.length?group('Carried over',late):''}
  <section><details><summary>Upcoming · ${next.length}${next.length?' · Next '+displayDay(next[0].due):''}</summary>${rows(next)}</details>
  <details><summary>Completed · ${done.length}</summary>${rows(done)}</details></section>`

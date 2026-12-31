@@ -18,7 +18,7 @@ function watchProgress(){
 async function files(){
  if(!uid)return setupDB()
  dialog.innerHTML=`<div class=stack><div class=row><h2>Private evidence</h2><button onclick="modal.close()">Close</button></div>
- <p>Upload a screenshot or certificate. PNG, JPEG, WebP or PDF up to 10 MiB. Files stay in this account and are separate from JSON backups.</p>
+ <p>PNG, JPEG, WebP or PDF · 10 MiB max. Backups exclude files.</p>
  <input aria-label="Choose evidence" id=upload type=file accept="image/png,image/jpeg,image/webp,application/pdf">
  <div role=status id=fileStatus></div><div class=stack id=objects></div></div>`
  dialog.showModal()

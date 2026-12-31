@@ -15,12 +15,12 @@ async function setupDB(){
   location.reload();return
  }
  const config=project
- dialog.innerHTML=`<form class=stack id=account><div class=row><h2>Connect Supabase</h2><button type=button onclick="modal.close()">Cancel</button></div>
+ dialog.innerHTML=`<form class=stack id=account><div class=row><h2>Sign in</h2><button type=button onclick="modal.close()">Cancel</button></div>
  <small>${localDev?'Local Docker project':'Fieldwork · Supabase'}</small>
- <button type=button onclick="githubLogin()">Continue with GitHub</button><small>Requires the GitHub provider to be enabled in Supabase.</small>
- <label>App email<input type=email name=email required autocomplete=username></label>
- <label>App password<input type=password name=password required autocomplete=current-password></label>
- <small>Local progress stays separate. Use Export backup before connecting and Restore backup after signing in to migrate. Restore replaces cloud data.</small>
+ <button type=button onclick="githubLogin()">Continue with GitHub</button><small>Requires GitHub OAuth.</small>
+ <label>Email<input type=email name=email required autocomplete=username></label>
+ <label>Password<input type=password name=password required autocomplete=current-password></label>
+ <small>Local progress stays separate. Restoring a backup replaces cloud data.</small>
  <div role=alert id=error></div><button class=primary>Sign in and sync</button>${localDev?'<button value="signup">Create local test account</button>':''}</form>`
  $('#account').onsubmit=async e=>{
   e.preventDefault()
