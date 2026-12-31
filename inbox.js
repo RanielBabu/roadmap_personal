@@ -16,7 +16,7 @@ function findTask(id){return allTasks().find(t=>t.id===id)}
 function writeTask(t){
  const {id,done,week,title,due, ...rest}=t
  if(week==null)(data.extra??={})[id]={...rest,title,due,done}
- else {state(week).done[Number(id.split('-')[1])]=done;(data.details??={})[id]=rest}
+ else {state(week).done[Number(id.split('-')[1])]=done;(data.details??={})[id]={...rest,label:title}}
  save(); draw()
 }
 function toggleTask(id){
@@ -29,7 +29,7 @@ function taskRow(t){
  const id=t.id
  return `<div class="taskrow"><input aria-label="${t.done?'Reopen':'Complete'} task" type=checkbox ${t.done?'checked':''} onchange="toggleTask('${id}')"><button class="tasktext" onclick="taskForm('${id}')"><span style="${t.done?'text-decoration:line-through':''}">${esc(t.title)}</span>
  ${t.description?'<div class="desc">'+esc(t.description)+'</div>':''}
- <small>${t.week==null?'Personal':'W'+(t.week+1)+' · '+titles[t.week]} · ${t.done?(t.completed?'Finished '+stamp(t.completed)+' IST':'Previously completed'):'Due '+displayDay(t.due)}${t.minutes?' · '+esc(t.minutes)+' min':''}</small></button><button aria-label="Edit task" onclick="taskForm('${id}')">Edit</button></div>`
+ <small>${t.week==null?'Personal':'W'+(t.week+1)}${!t.done&&t.due===india()?'':' · '}${t.done?(t.completed?'Finished '+stamp(t.completed)+' IST':'Previously completed'):t.due===india()?'':'Due '+displayDay(t.due)}${t.minutes?' · '+esc(t.minutes)+' min':''}</small></button><button aria-label="Edit task" onclick="taskForm('${id}')">Edit</button></div>`
 }
 function taskForm(id){
  const t=id?findTask(id):{title:'',due:india(),done:false}
@@ -52,16 +52,5 @@ function taskForm(id){
  if($('#remove'))$('#remove').onclick=()=>{if(confirm('Delete task?')){delete data.extra[id];dialog.close();save();draw()}}
  dialog.showModal();dialog.scrollTop=0
 }
-function inbox(){
- const now=india(),all=allTasks().sort((a,b)=>a.due.localeCompare(b.due))
- const open=all.filter(t=>!t.done),today=open.filter(t=>t.due===now),late=open.filter(t=>t.due<now),next=open.filter(t=>t.due>now)
- const done=all.filter(t=>t.done).sort((a,b)=>(b.completed||'').localeCompare(a.completed||''))
- const rows=a=>a.map(taskRow).join('')
- const group=(name,a)=>`<section><div class=row><h2>${name}</h2><span class=pill>${a.length}</span></div>${rows(a)||'<small>All clear.</small>'}</section>`
- return `<section class=hero><em>${displayDay(now)} · IST</em><h2>${today.length} new today · ${late.length} carried over</h2>${btn('+ Add task','taskForm()','lime')}</section>
- ${group('Today',today)}${late.length?group('Carried over',late):''}
- <section><details><summary>Upcoming · ${next.length}${next.length?' · Next '+displayDay(next[0].due):''}</summary>${rows(next)}</details>
- <details><summary>Completed · ${done.length}</summary>${rows(done)}</details></section>`
-}
 let lastDay=india()
-setInterval(()=>{if(lastDay!==india()&&!dialog.open){lastDay=india();if(page===5)draw()}},15000)
+setInterval(()=>{if(lastDay!==india()&&!dialog.open){lastDay=india();draw()}},15000)
