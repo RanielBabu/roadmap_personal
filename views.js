@@ -9,7 +9,7 @@ const shortNames=['Stats','Plan','Practice','Jobs','Library','Inbox']
 function draw(){
  $('nav').innerHTML=[5,0,1,2,3,4].map(i=>btn('<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg><span class=fullLabel>'+pages[i]+'</span><span class=phoneLabel>'+shortNames[i]+'</span>' ,'go('+i+')',page===i?'on':'')).join('')
  $('nav .on').setAttribute('aria-current','page')
- const actions=[null,['Week '+(w+1)+' · '+date(w)+' ▾','picker()'],['+ Log practice','edit(0)'],['+ Add application','edit(1)'],null,['+ Add task','taskForm()']]
+ const actions=[null,['+ Add task','taskForm(null,planDate())'],['+ Log practice','edit(0)'],['+ Add application','edit(1)'],null,['+ Add task','taskForm()']]
  $('#head').innerHTML='<h1><span class=fullLabel>'+pages[page]+'</span><span class=phoneLabel>'+shortNames[page]+'</span></h1>'+(actions[page]?btn(...actions[page],'primary'):'')
  $('#view').innerHTML=[overview,roadmap,practice,applications,links,inbox][page]()
 }
@@ -18,7 +18,7 @@ function inbox(){
  const done=closed().filter(t=>t.completed&&dayOf(t.completed)===now).sort((a,b)=>b.completed.localeCompare(a.completed))
  const group=(title,a)=>a.length?'<section class="tasks '+(title==='Carried over'?'late':'')+'"><h2>'+title+' <span class=pill>'+a.length+'</span></h2>'+a.map(taskRow).join('')+'</section>':''
  const next=allTasks().filter(t=>!t.done&&t.due>now).sort((a,b)=>a.due.localeCompare(b.due))[0]
- const empty=!open.length&&next?'<section><em>Up next · '+displayDay(next.due)+'</em><h2 style="margin-top:8px">'+esc(next.week==null?next.title:titles[next.week])+'</h2>'+btn('View plan →','go(1,'+(next.week??w)+')')+'</section>':!open.length&&!done.length?'<section>All caught up</section>':''
+ const empty=!open.length&&next?'<section><em>Up next · '+displayDay(next.due)+'</em><h2 style="margin-top:8px">'+esc(next.week==null?next.title:titles[next.week])+'</h2>'+btn('View plan →',"singleDate('"+next.due+"')")+'</section>':!open.length&&!done.length?'<section>All caught up</section>':''
  return dayBand(now,open.length,done.length)+'<em>'+displayDay(now)+' · IST</em>'+empty+group('Today',open.filter(t=>t.due===now))+group('Carried over',open.filter(t=>t.due<now))+group('Completed today',done)
 }
 function overview(){
@@ -36,16 +36,81 @@ function overview(){
  <div class=cols><section><h2>Activity · 12 weeks</h2><small>${days.filter(d=>byDay[d]).length} active day${days.filter(d=>byDay[d]).length===1?'':'s'} · tasks and sessions</small><div class=heat>${cells}</div><div class=row><small>${displayDay(days[0])}</small><small>Today</small></div></section>${stagesChart?'<section><h2>Application stages</h2>'+stagesChart+'</section>':''}</div>
  <section><details><summary>Activity history (${events.length})</summary>${events.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<div class=list><div>'+esc(e.title)+'<br><small>'+esc(e.task?.completed?stamp(e.task.completed)+' IST':e.date||'Earlier')+(e.time?' · '+duration(e.time):'')+'</small></div>'+(e.task?btn('Details',"taskForm('"+e.task.id+"')"):'')+'</div>').join('')}</details></section>`
 }
+let monthView=true
+function adjacentMonth(day,step){
+ const d=new Date(day+'T12:00Z'),n=d.getUTCDate()
+ d.setUTCDate(1)
+ d.setUTCMonth(d.getUTCMonth()+step)
+ const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()
+ d.setUTCDate(Math.min(n,last))
+ return d.toISOString().slice(0,10)
+}
+function monthCalendar(day,all){
+ const start=day.slice(0,7)+'-01'
+ const first=shift(start,-((new Date(start).getUTCDay()+6)%7))
+ const end=adjacentMonth(start,1)
+ const size=7*Math.ceil((Date.parse(end)-Date.parse(first))/604800000)
+ const today=india()
+ return '<div class=monthgrid>'+['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<small>'+x+'</small>').join('')+
+ Array.from({length:size},(_,j)=>{
+  const d=shift(first,j),items=all.filter(t=>t.due===d),done=items.length&&items.every(t=>t.done)
+  return `<button class="${d.slice(0,7)===day.slice(0,7)?'':'outside'} ${d===day?'chosen':''}" aria-pressed="${d===day}" ${d===today?'aria-current="date"':''} aria-label="${displayDay(d)}, ${items.length} tasks" onclick="singleDate('${d}')"><b>${Number(d.slice(-2))}</b><span>${done?'✓':items.length?'•':''}</span></button>`
+ }).join('')+'</div>'
+}
+const firstDay='2027-01-04'
+let selectedDate=null,showWeek=false
+const weekIndex=day=>Math.floor((Date.parse(day)-Date.parse(firstDay))/604800000)
+function openDate(day){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<'1900-01-01'||day>'9999-12-24')return
+ selectedDate=day
+ go(1)
+}
+function singleDate(day){
+ showWeek=false
+ openDate(day)
+}
+function agendaGroup(day,items,all){
+ const completed=items.filter(t=>t.done).length
+ const next=all.find(t=>!t.done&&t.due>day)
+ const heading=new Date(day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'})
+ const empty=showWeek?'':`<section><h2>No tasks scheduled</h2>${next?btn('Next task · '+displayDay(next.due),"singleDate('"+next.due+"')"):''}</section>`
+ if(!items.length&&showWeek)return ''
+ return `<div class="agenda stack">
+ <div class=row><h2>${heading}</h2>${items.length?'<span class=pill>'+completed+' / '+items.length+' done</span>':''}</div>
+ ${items.length?'<section class=assignments>'+items.map(t=>`<div class=assignment>
+ <button class=inspect onclick="taskForm('${t.id}')">
+ <span class="mark ${t.done?'finished':''}">${t.done?'✓':''}</span>
+ <span>${t.week==null?'<em>Personal</em><br>':''}${esc(t.title)}</span><span aria-hidden=true>›</span></button>
+ ${guideHTML(t,true)}</div>`).join('')+'</section>':empty}</div>`
+}
+function planDate(){return $('.jump input')?.value||india()}
 function roadmap(){
- const phase=Math.floor(w/4),selected=allTasks().filter(t=>t.week===w)
- const future=allTasks().filter(t=>t.week==null&&!t.done&&t.due>india()).sort((a,b)=>a.due.localeCompare(b.due))
- return `<section class=hero><em>${themes[phase]}</em><h2>${titles[w]}</h2>${count(w)} of ${selected.length} assignments complete${bar(count(w),selected.length)}</section>
- <div class=row>${w?btn('← Previous','go(1,w-1)'):'<span></span>'}${w<27?btn('Next →','go(1,w+1)'):''}</div>
- <section><h2>Learning plan</h2>${selected.map(t=>'<div class=list><span class=pill>'+displayDay(t.due)+'</span><div>'+(t.done?'✓ ':'')+esc(t.title)+guideHTML(t,true)+'</div></div>').join('')}
- <div class=mini><em>Week ${4*(phase+1)} milestone</em><b>${milestones[phase]}</b></div><br>
- <label>Week notes<textarea oninput="state(w).notes=this.value;save()">${esc(state(w).notes)}</textarea></label></section>
- ${future.length?'<section><h2>Scheduled personal tasks</h2>'+future.map(t=>'<div class=list><div>'+esc(t.title)+'<br><small>'+displayDay(t.due)+'</small></div>'+btn('Edit',"taskForm('"+t.id+"')")+'</div>').join('')+'</section>':''}
- <section><details><summary>Weekday routine · 15 hours</summary>${['Monday · Fundamentals, DSA and job alerts','Tuesday · Project work and applications','Wednesday · DSA, debugging and outreach','Thursday · Testing, releases and applications','Friday · Mock interview, review and follow-ups'].map(s=>'<div class=list>'+s+'</div>').join('')}</details></section>`
+ const today=india(),all=allTasks().sort((a,b)=>a.due.localeCompare(b.due))
+ const day=selectedDate||(today<firstDay?all.find(t=>!t.done&&t.due>=today)?.due:today)||today
+ const index=weekIndex(day),inCourse=index>=0&&index<weeks.length
+ const monday=shift(firstDay,index*7)
+ const days=Array.from({length:7},(_,i)=>shift(monday,i))
+ const on=d=>all.filter(t=>t.due===d)
+ const month=new Date(day+'T12:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
+ const strip=days.map((d,j)=>{
+  const list=on(d),done=list.length&&list.every(t=>t.done)
+  return `<button class="${d===day?'chosen':''}" aria-pressed="${d===day}" aria-label="${displayDay(d)}, ${list.length} tasks" ${d===today?'aria-current="date"':''} onclick="singleDate('${d}')"><small>${['Mo','Tu','We','Th','Fr','Sa','Su'][j]}</small><b>${Number(d.slice(-2))}</b><span>${done?'✓':list.length?'•':''}</span></button>`
+ }).join('')
+ const phase=Math.floor(index/4)
+ const groups=(showWeek?days:[day]).map(d=>agendaGroup(d,on(d),all)).join('')
+ return `<section class=calendar>
+ <div class=row><label class=jump>${month} ▾<input aria-label="Jump to date" type=date value="${day}" min="1900-01-01" max="9999-12-24" onchange="singleDate(this.value)"></label>
+ <div class=arrows><button aria-label="Previous ${monthView?'month':'week'}" onclick="openDate('${monthView?adjacentMonth(day,-1):shift(day,-7)}')">‹</button><button onclick="singleDate(india())">Today</button><button aria-label="Next ${monthView?'month':'week'}" onclick="openDate('${monthView?adjacentMonth(day,1):shift(day,7)}')">›</button></div></div>
+ ${monthView?monthCalendar(day,all):'<div class=days>'+strip+'</div>'}
+ <button class=fold onclick="monthView=!monthView;draw()" aria-expanded="${monthView}">${monthView?'Collapse calendar':'Show month'}</button></section>
+ <div class="row scope"><div>${inCourse?'<em>Week '+(index+1)+' · '+themes[phase]+'</em><h2>'+titles[index]+'</h2>':'<em>Personal plan · IST</em>'}</div>
+ <button onclick="showWeek=!showWeek;draw()">${showWeek?'Day view':'Full week'}</button></div>
+ ${groups||'<section>No tasks this week.</section>'}
+ ${inCourse?`<section class=weeknotes><details><summary>Week ${index+1} · ${count(index)}/${tasks(index).length} done · Notes</summary>
+ ${bar(count(index),tasks(index).length)}<div class=mini><em>Week ${4*(phase+1)} milestone</em><b>${milestones[phase]}</b></div>
+ <label>Week notes<textarea oninput="state(${index}).notes=this.value;save()">${esc(state(index).notes)}</textarea></label></details></section>`:''}
+ <details><summary>Course schedule · 28 weeks</summary>${weeks.map((_,i)=>`<button class=courseweek onclick="openDate('${shift(firstDay,i*7)}')"><small>${date(i)}</small>${titles[i]}<span>${count(i)}/${tasks(i).length}</span></button>`).join('')}</details>
+ <details><summary>Weekday routine · 15 hours</summary>${['Monday · Fundamentals, DSA and job alerts','Tuesday · Project work and applications','Wednesday · DSA, debugging and outreach','Thursday · Testing, releases and applications','Friday · Mock interview, review and follow-ups'].map(s=>'<div class=list>'+s+'</div>').join('')}</details>`
 }
 function records(items,empty){
  return '<section>'+(items.join('')||'<small>'+empty+'</small>')+'</section>'

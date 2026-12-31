@@ -32,8 +32,8 @@ function taskRow(t){
  ${t.description?'<div class="desc">'+esc(t.description)+'</div>':''}
  <small>${t.week==null?'Personal':'W'+(t.week+1)}${!t.done&&t.due===india()?'':' · '}${t.done?(t.completed?'Finished '+stamp(t.completed)+' IST':'Previously completed'):t.due===india()?'':'Due '+displayDay(t.due)}${t.minutes?' · '+esc(t.minutes)+' min':''}</small></button><button aria-label="Edit task" onclick="taskForm('${id}')">Edit</button></div>`
 }
-function taskForm(id){
- const t=id?findTask(id):{title:'',due:india(),done:false}
+function taskForm(id,day=india()){
+ const t=id?findTask(id):{title:'',due:day,done:false}
  dialog.innerHTML=`<form class=stack><div class=row><h2>${id?'Task details':'New task'}</h2><button type=button onclick="modal.close()">Cancel</button></div>
  <label>Task<textarea name=title required ${t.week!=null?'readonly':''}>${esc(t.title)}</textarea></label>
  ${guideHTML(t)}
@@ -49,6 +49,7 @@ function taskForm(id){
  if(!f.title.trim())return
  const done=!!f.done
  dialog.close()
+ if(page===1&&t.week==null)selectedDate=f.due
  writeTask({...t,...f,id:id||crypto.randomUUID(),done,completed:done?(t.done?t.completed:new Date().toISOString()):null})
  }
  if($('#remove'))$('#remove').onclick=()=>{if(confirm('Delete task?')){delete data.extra[id];dialog.close();save();draw()}}
