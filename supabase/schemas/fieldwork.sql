@@ -1,4 +1,3 @@
--- Run once in a new Supabase project's SQL Editor. Safe to rerun.
 create table public.fieldwork_progress (
   owner_id uuid primary key references auth.users(id) on delete cascade,
   rev integer not null check (rev > 0),
